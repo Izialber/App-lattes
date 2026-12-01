@@ -157,8 +157,12 @@ alguns eventos. Ou você indica os arquivos, ou as entradas ficam sem comprovant
   de perder critério descrito em texto corrido.
 - **Progresso "lote X de Y"** na tela de compilação: o repositório já grava, mas a tela só recebe
   o estado no fim.
-- **Teto de 20 pts por grupo** (experiência): o modelo `CriterioPontuacao` não tem limite por
-  grupo, só por item.
+- ~~Teto por grupo~~: **feito em 2026-12-01, ainda não publicado nem testado ao vivo**.
+  `CriterioPontuacao` ganhou `grupo` e `tetoDoGrupo`, o prompt pede `grupo` e
+  `pontuacaoMaximaDoGrupo`, e a tela de revisão mostra a "Pontuação estimada" grupo a grupo, com
+  o teto aplicado. Editais já salvos não têm grupo: é preciso reenviar o edital para ver o teto.
+  Teste ao vivo: reenviar o edital inteiro pelo Gemini e conferir se a experiência vem com teto
+  de 20.
 - **Sugestão de critério por categoria do Lattes**: a heurística só compara palavras. Uma pós
   lato sensu poderia ir direto para "Especialização", e um artigo para "Publicação de artigo".
 

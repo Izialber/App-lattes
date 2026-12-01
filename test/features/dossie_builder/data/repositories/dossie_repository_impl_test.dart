@@ -92,6 +92,13 @@ void main() {
             'criterios': [
               {'descricao': 'Doutorado', 'pontosPorUnidade': 10.0, 'limiteMaximoUnidades': 1},
               {'descricao': 'Curso de capacitação', 'pontosPorUnidade': null, 'limiteMaximoUnidades': null},
+              {
+                'descricao': 'Experiência docente',
+                'pontosPorUnidade': 1.25,
+                'limiteMaximoUnidades': 16,
+                'grupo': 'Experiência profissional',
+                'pontuacaoMaximaDoGrupo': '20',
+              },
             ],
           });
 
@@ -106,7 +113,11 @@ void main() {
         expect(edital.id, 'edital1');
         expect(edital.nomeArquivoOriginal, 'edital.pdf');
         expect(edital.orgaoOuBanca, 'Banca X');
-        expect(edital.criterios, hasLength(2));
+        expect(edital.criterios, hasLength(3));
+        expect(edital.criterios[0].grupo, isNull);
+        expect(edital.criterios[0].tetoDoGrupo, isNull);
+        expect(edital.criterios[2].grupo, 'Experiência profissional');
+        expect(edital.criterios[2].tetoDoGrupo, 20.0);
         expect(edital.criterios[0].descricao, 'Doutorado');
         expect(edital.criterios[0].pontosPorUnidade, 10.0);
         expect(edital.criterios[0].limiteMaximoUnidades, 1);

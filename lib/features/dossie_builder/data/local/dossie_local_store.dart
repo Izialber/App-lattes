@@ -104,6 +104,8 @@ class DossieLocalStore {
                   'descricao': c.descricao,
                   'pontosPorUnidade': c.pontosPorUnidade,
                   'limiteMaximoUnidades': c.limiteMaximoUnidades,
+                  'grupo': c.grupo,
+                  'tetoDoGrupo': c.tetoDoGrupo,
                 })
             .toList(),
       };
@@ -123,6 +125,9 @@ class DossieLocalStore {
           descricao: c['descricao'] as String,
           pontosPorUnidade: (c['pontosPorUnidade'] as num?)?.toDouble(),
           limiteMaximoUnidades: c['limiteMaximoUnidades'] as int?,
+          // Editais salvos antes do teto por grupo não têm estas chaves.
+          grupo: c['grupo'] as String?,
+          tetoDoGrupo: (c['tetoDoGrupo'] as num?)?.toDouble(),
         );
       }).toList(),
     );

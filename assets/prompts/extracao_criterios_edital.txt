@@ -12,7 +12,9 @@ chaves:
     {
       "descricao": string, // ex.: "Curso de doutorado na área", "Curso de capacitação (mínimo 20h)"
       "pontosPorUnidade": number ou null, // pontos por unidade/título (ex.: 10.0). null se o edital não deixar isso claro em número.
-      "limiteMaximoUnidades": number ou null // quantidade máxima de títulos desse tipo que pontuam (ex.: 1). null se não houver limite explícito ou não estiver claro.
+      "limiteMaximoUnidades": number ou null, // quantidade máxima de títulos desse tipo que pontuam (ex.: 1). null se não houver limite explícito ou não estiver claro.
+      "grupo": string ou null, // nome do grupo da tabela a que a linha pertence (ex.: "Formação acadêmica", "Experiência profissional"). null se a tabela não tiver grupos.
+      "pontuacaoMaximaDoGrupo": number ou null // teto em PONTOS da soma de TODAS as linhas do grupo (ex.: 20). null se o edital não limitar o grupo.
     }
   ]
 }
@@ -43,6 +45,14 @@ Regras:
     "1,25 ponto por ano — máximo 20 pontos"        → pontosPorUnidade 1.25, limiteMaximoUnidades 16
   Se o máximo vale para um GRUPO de linhas (célula mesclada), use o máximo
   do grupo nessa conta para cada linha do grupo.
+- "grupo": repita o mesmo nome em todas as linhas do mesmo grupo, sem a
+  letra ou número da frente (ex.: "A) FORMAÇÃO ACADÊMICA" → "Formação
+  acadêmica").
+- "pontuacaoMaximaDoGrupo": quando o edital limita a soma de um grupo
+  (ex.: "Pontuação máxima do grupo: 20 pontos", "máximo de 20 pontos para
+  experiência", célula mesclada com o máximo de várias linhas), repita esse
+  valor em PONTOS em TODAS as linhas do grupo. Não confunda com o máximo de
+  uma linha só. Use null se o grupo não tiver teto próprio.
 - Use ponto decimal nos números (0.5, não "0,5").
 - Se o texto não parecer ser um edital de concurso público, ou não tiver
   nenhuma seção de pontuação de títulos identificável, responda com

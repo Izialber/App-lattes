@@ -11,6 +11,7 @@ import '../../domain/entities/criterio_pontuacao.dart';
 import '../../domain/entities/edital.dart';
 import '../../domain/entities/vinculo_aprovado.dart';
 import '../../domain/entities/vinculo_sugerido_dossie.dart';
+import '../../domain/usecases/calcular_pontuacao_estimada.dart';
 import '../providers/dossie_builder_providers.dart';
 
 const _uuid = Uuid();
@@ -89,6 +90,13 @@ class _DossieChecklistPageState extends ConsumerState<DossieChecklistPage> {
               ),
             ),
           ),
+        _CartaoPontuacaoEstimada(
+          pontuacao: calcularPontuacaoEstimada(
+            edital.criterios,
+            estado.dossie?.vinculosRevisados ?? const [],
+          ),
+        ),
+        const SizedBox(height: 16),
         Text('Critérios do edital', style: Theme.of(context).textTheme.titleMedium),
         Text(
           edital.orgaoOuBanca ?? edital.nomeArquivoOriginal,
@@ -108,7 +116,9 @@ class _DossieChecklistPageState extends ConsumerState<DossieChecklistPage> {
                     child: Text(
                       '•  ${criterio.descricao}'
                       '${criterio.pontosPorUnidade != null ? " — ${criterio.pontosPorUnidade} pts" : ""}'
-                      '${criterio.limiteMaximoUnidades != null ? " (máx. ${criterio.limiteMaximoUnidades})" : ""}',
+                      '${criterio.limiteMaximoUnidades != null ? " (máx. ${criterio.limiteMaximoUnidades})" : ""}'
+                      '${criterio.grupo != null ? " · ${criterio.grupo}" : ""}'
+                      '${criterio.tetoDoGrupo != null ? " (teto do grupo: ${_formatarPontos(criterio.tetoDoGrupo!)} pts)" : ""}',
                     ),
                   ),
                   IconButton(
@@ -181,6 +191,8 @@ class _DossieChecklistPageState extends ConsumerState<DossieChecklistPage> {
     final controladorDescricao = TextEditingController();
     final controladorPontos = TextEditingController();
     final controladorLimite = TextEditingController();
+    final controladorGrupo = TextEditingController();
+    final controladorTeto = TextEditingController();
 
     final criterio = await showDialog<CriterioPontuacao>(
       context: context,
@@ -204,6 +216,15 @@ class _DossieChecklistPageState extends ConsumerState<DossieChecklistPage> {
               decoration: const InputDecoration(labelText: 'Limite máximo de unidades (opcional)'),
               keyboardType: TextInputType.number,
             ),
+            TextField(
+              controller: controladorGrupo,
+              decoration: const InputDecoration(labelText: 'Grupo (opcional, ex.: Experiência)'),
+            ),
+            TextField(
+              controller: controladorTeto,
+              decoration: const InputDecoration(labelText: 'Teto do grupo em pontos (opcional)'),
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            ),
           ],
         ),
         actions: [
@@ -221,6 +242,8 @@ class _DossieChecklistPageState extends ConsumerState<DossieChecklistPage> {
                   descricao: descricao,
                   pontosPorUnidade: double.tryParse(controladorPontos.text.replaceAll(',', '.')),
                   limiteMaximoUnidades: int.tryParse(controladorLimite.text),
+                  grupo: controladorGrupo.text.trim().isEmpty ? null : controladorGrupo.text.trim(),
+                  tetoDoGrupo: double.tryParse(controladorTeto.text.replaceAll(',', '.')),
                 ),
               );
             },
@@ -233,6 +256,59 @@ class _DossieChecklistPageState extends ConsumerState<DossieChecklistPage> {
     if (criterio != null) {
       await ref.read(dossieBuilderControllerProvider.notifier).adicionarCriterioManual(criterio);
     }
+  }
+}
+
+String _formatarPontos(double pontos) {
+  final texto = pontos == pontos.roundToDouble()
+      ? pontos.toStringAsFixed(0)
+      : pontos.toStringAsFixed(2).replaceFirst(RegExp(r'0+$'), '');
+  return texto.replaceAll('.', ',');
+}
+
+/// Nota estimada com os vínculos aprovados até agora, grupo a grupo, com o
+/// teto do grupo aplicado (ex.: experiência que somaria 24 conta 20).
+class _CartaoPontuacaoEstimada extends StatelessWidget {
+  final PontuacaoEstimada pontuacao;
+  const _CartaoPontuacaoEstimada({required this.pontuacao});
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Pontuação estimada: ${_formatarPontos(pontuacao.total)} pts',
+              style: tema.textTheme.titleMedium,
+            ),
+            if (pontuacao.grupos.isEmpty)
+              Text('Aprove comprovantes abaixo para ver a estimativa.',
+                  style: tema.textTheme.bodySmall)
+            else
+              for (final g in pontuacao.grupos)
+                Text(
+                  '${g.grupo ?? "Sem grupo"}: '
+                  '${g.atingiuTeto ? "${_formatarPontos(g.somaSemTeto)} → " : ""}'
+                  '${_formatarPontos(g.pontos)} pts'
+                  '${g.atingiuTeto ? " (teto do grupo)" : ""}',
+                  style: tema.textTheme.bodySmall,
+                ),
+            if (pontuacao.aprovadosSemPontos > 0)
+              Text(
+                '${pontuacao.aprovadosSemPontos} aprovado(s) em critério sem pontos definidos não '
+                'entram na soma.',
+                style: tema.textTheme.bodySmall?.copyWith(color: tema.colorScheme.error),
+              ),
+            Text('Só uma estimativa: quem pontua é a banca.', style: tema.textTheme.bodySmall),
+          ],
+        ),
+      ),
+    );
   }
 }
 

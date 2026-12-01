@@ -70,6 +70,8 @@ class DossieRepositoryImpl implements DossieRepository {
                 descricao: c['descricao']?.toString() ?? 'Critério sem descrição',
                 pontosPorUnidade: _comoDoubleOpcional(c['pontosPorUnidade']),
                 limiteMaximoUnidades: _comoInteiroOpcional(c['limiteMaximoUnidades']),
+                grupo: _comoTextoOpcional(c['grupo']),
+                tetoDoGrupo: _comoDoubleOpcional(c['pontuacaoMaximaDoGrupo']),
               ))
           .toList();
     } catch (e) {
@@ -88,6 +90,11 @@ class DossieRepositoryImpl implements DossieRepository {
 
     await _localStore.salvarEdital(edital);
     return Right(edital);
+  }
+
+  String? _comoTextoOpcional(dynamic valor) {
+    final texto = valor?.toString().trim();
+    return texto == null || texto.isEmpty || texto == 'null' ? null : texto;
   }
 
   double? _comoDoubleOpcional(dynamic valor) {
