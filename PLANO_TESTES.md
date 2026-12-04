@@ -146,6 +146,13 @@ alguns eventos. Ou você indica os arquivos, ou as entradas ficam sem comprovant
 - **Dropdown** (`initialValue` + key): retestado ao vivo, inclusive trocando uma sugestão que já
   vinha preenchida.
 
+## Interface nova (2026-12-03, `95515cd`)
+
+Navegação principal (barra lateral no desktop, barra inferior no celular), tema claro/escuro
+em `lib/core/theme/app_theme.dart`, tela do currículo refeita, Comprovantes e Dossiê no mesmo
+estilo. Conferida ao vivo no desktop com o currículo real. Falta conferir no celular de verdade
+(item 6) e redesenhar a revisão do dossiê, a compilação e o anexo em lote, que só herdaram o tema.
+
 ## Trabalho de código pendente (pedir à parte)
 
 - ~~Limpeza~~: **feita em 2026-10-25**. As branches `backup-main-2026-10-24` e
@@ -157,12 +164,15 @@ alguns eventos. Ou você indica os arquivos, ou as entradas ficam sem comprovant
   de perder critério descrito em texto corrido.
 - **Progresso "lote X de Y"** na tela de compilação: o repositório já grava, mas a tela só recebe
   o estado no fim.
-- ~~Teto por grupo~~: **feito em 2026-12-01, ainda não publicado nem testado ao vivo**.
-  `CriterioPontuacao` ganhou `grupo` e `tetoDoGrupo`, o prompt pede `grupo` e
-  `pontuacaoMaximaDoGrupo`, e a tela de revisão mostra a "Pontuação estimada" grupo a grupo, com
-  o teto aplicado. Editais já salvos não têm grupo: é preciso reenviar o edital para ver o teto.
-  Teste ao vivo: reenviar o edital inteiro pelo Gemini e conferir se a experiência vem com teto
-  de 20.
+- ~~Teto por grupo~~: **feito em 2026-12-01 (`bcd8607`), testado ao vivo em 2026-12-03**.
+  `CriterioPontuacao` ganhou `grupo` e `tetoDoGrupo`; a tela de revisão mostra a "Pontuação
+  estimada" grupo a grupo, com o teto aplicado. Ao vivo, com a Groq e só a pág. 22: 18 itens em
+  3 grupos, "Produção acadêmica" com teto de 10 e "Experiência no magistério e em área
+  profissional" com teto de 20. Aprovar uma especialização de 360 a 600 h somou 2 pts no cartão.
+  O corte do teto em si está só nos testes de unidade: ao vivo seriam preciso 17 aprovações de
+  experiência. Editais salvos antes não têm grupo: reenviar o edital.
+- **Gemini com 503 de novo (2026-12-03)**: o edital inteiro falhou com "high demand" mesmo após
+  as 3 tentativas. Avaliar trocar `gemini-flash-latest` por um modelo fixo mais estável.
 - **Sugestão de critério por categoria do Lattes**: a heurística só compara palavras. Uma pós
   lato sensu poderia ir direto para "Especialização", e um artigo para "Publicação de artigo".
 
