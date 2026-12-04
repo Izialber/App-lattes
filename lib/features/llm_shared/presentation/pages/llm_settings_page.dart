@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/routing/app_router.dart';
-import '../../../../core/routing/voltar_app_bar_button.dart';
 import '../../domain/entities/llm_provider_escolhido.dart';
 import '../providers/llm_shared_providers.dart';
 
@@ -33,7 +31,8 @@ class _LlmSettingsPageState extends ConsumerState<LlmSettingsPage> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: const VoltarAppBarButton(rotaPai: AppRoutes.importarLattes),
+        // Área principal: a navegação do AppShell substitui o botão de voltar.
+        automaticallyImplyLeading: false,
         title: const Text('Configurar provedor de LLM'),
       ),
       body: Padding(

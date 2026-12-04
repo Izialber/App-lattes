@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/platform/download/browser_download_web.dart';
 import '../../../../core/routing/app_router.dart';
-import '../../../../core/routing/voltar_app_bar_button.dart';
 import '../../../cloud_sync/presentation/providers/comprovantes_sync_providers.dart';
 import '../../domain/entities/categoria_entrada_lattes.dart';
 import '../../domain/entities/comprovante_entrada.dart';
@@ -44,36 +43,28 @@ class _ComprovantesLattesPageState extends ConsumerState<ComprovantesLattesPage>
 
     return Scaffold(
       appBar: AppBar(
-        leading: const VoltarAppBarButton(rotaPai: AppRoutes.importarLattes),
+        // Área principal: a navegação do AppShell substitui o botão de voltar.
+        automaticallyImplyLeading: false,
         title: const Text('Comprovantes'),
         actions: [
-          IconButton(
-            tooltip: 'Sincronizar com o Google Drive',
-            icon: estadoSync.sincronizando
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.cloud_upload_outlined),
-            onPressed: (!temPendentes || estadoSync.sincronizando)
-                ? null
-                : () => ref.read(comprovantesSyncControllerProvider.notifier).sincronizarTodos(),
-          ),
-          IconButton(
-            tooltip: 'Importar XML atualizado do Lattes',
-            icon: const Icon(Icons.upload_file_outlined),
-            onPressed: () => context.go(AppRoutes.importarLattes),
-          ),
-          // Único ponto de entrada pro Módulo 4 hoje — /dossie/novo só era
-          // alcançável a partir de /certificados (módulo antigo,
-          // desconectado da navegação), ou seja, o Módulo 4 inteiro estava
-          // inatingível pela UI antes deste ícone (ver DECISOES.md,
-          // "Conectar o Módulo 4").
-          IconButton(
-            tooltip: 'Montar dossiê',
-            icon: const Icon(Icons.description_outlined),
-            onPressed: () => context.go(AppRoutes.dossieNovo),
+          // Ação principal da tela com rótulo, em vez de três ícones soltos.
+          // "Importar XML" e "Montar dossiê" saíram daqui: ficam na navegação
+          // principal (Currículo e Dossiê).
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: FilledButton.tonalIcon(
+              icon: estadoSync.sincronizando
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.cloud_upload_outlined, size: 18),
+              label: Text(temPendentes ? 'Enviar ao Drive' : 'Tudo no Drive'),
+              onPressed: (!temPendentes || estadoSync.sincronizando)
+                  ? null
+                  : () => ref.read(comprovantesSyncControllerProvider.notifier).sincronizarTodos(),
+            ),
           ),
         ],
       ),
@@ -173,21 +164,34 @@ class _ComprovantesLattesPageState extends ConsumerState<ComprovantesLattesPage>
     final concluidas = _concluidas(estado, estado.entradas);
     final fracao = total == 0 ? 0.0 : concluidas / total;
 
+    final tema = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '$concluidas de $total entradas com comprovante (${(fracao * 100).round()}%)',
-            style: Theme.of(context).textTheme.bodyMedium,
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Text('${(fracao * 100).round()}%',
+                  style: tema.textTheme.headlineSmall?.copyWith(color: tema.colorScheme.primary)),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('$concluidas de $total entradas do Lattes com comprovante',
+                        style: tema.textTheme.bodyMedium),
+                    const SizedBox(height: 8),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(value: fracao, minHeight: 8),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 6),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(value: fracao, minHeight: 6),
-          ),
-        ],
+        ),
       ),
     );
   }

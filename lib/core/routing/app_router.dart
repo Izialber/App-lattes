@@ -15,6 +15,7 @@ import '../../features/dossie_builder/presentation/pages/dossie_compile_page.dar
 import '../../features/dossie_builder/presentation/pages/dossie_new_page.dart';
 import '../../features/lattes_parser/presentation/pages/lattes_import_page.dart';
 import '../../features/llm_shared/presentation/pages/llm_settings_page.dart';
+import 'app_shell.dart';
 
 /// Rotas nomeadas via go_router. Usar rotas de URL real (não apenas troca de
 /// widget em memória) é requisito indireto do projeto: o app precisa
@@ -126,41 +127,47 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.oauthCallback,
         builder: (context, state) => const OAuthCallbackPage(),
       ),
-      GoRoute(
-        path: AppRoutes.importarLattes,
-        builder: (context, state) => const LattesImportPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.capturarCertificados,
-        builder: (context, state) => const CertificateCapturePage(),
-      ),
-      GoRoute(
-        path: AppRoutes.comprovantes,
-        builder: (context, state) => const ComprovantesLattesPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.comprovantesEmLote,
-        builder: (context, state) => const AnexarEmLotePage(),
-      ),
-      GoRoute(
-        path: AppRoutes.configuracoesLlm,
-        builder: (context, state) => const LlmSettingsPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.dossieNovo,
-        builder: (context, state) => const DossieNewPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.dossieChecklist,
-        builder: (context, state) => DossieChecklistPage(
-          dossieId: state.pathParameters['dossieId']!,
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.dossieCompilar,
-        builder: (context, state) => DossieCompilePage(
-          dossieId: state.pathParameters['dossieId']!,
-        ),
+      // Telas autenticadas dentro da moldura de navegação (ver AppShell).
+      ShellRoute(
+        builder: (context, state, child) => AppShell(child: child),
+        routes: [
+          GoRoute(
+            path: AppRoutes.importarLattes,
+            builder: (context, state) => const LattesImportPage(),
+          ),
+          GoRoute(
+            path: AppRoutes.capturarCertificados,
+            builder: (context, state) => const CertificateCapturePage(),
+          ),
+          GoRoute(
+            path: AppRoutes.comprovantes,
+            builder: (context, state) => const ComprovantesLattesPage(),
+          ),
+          GoRoute(
+            path: AppRoutes.comprovantesEmLote,
+            builder: (context, state) => const AnexarEmLotePage(),
+          ),
+          GoRoute(
+            path: AppRoutes.configuracoesLlm,
+            builder: (context, state) => const LlmSettingsPage(),
+          ),
+          GoRoute(
+            path: AppRoutes.dossieNovo,
+            builder: (context, state) => const DossieNewPage(),
+          ),
+          GoRoute(
+            path: AppRoutes.dossieChecklist,
+            builder: (context, state) => DossieChecklistPage(
+              dossieId: state.pathParameters['dossieId']!,
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.dossieCompilar,
+            builder: (context, state) => DossieCompilePage(
+              dossieId: state.pathParameters['dossieId']!,
+            ),
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.codigoPendente,

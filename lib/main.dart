@@ -6,6 +6,7 @@ import 'package:flutter_web_plugins/flutter_web_plugins.dart';
 import 'core/config/firebase_config.dart';
 import 'core/di/bootstrap.dart';
 import 'core/routing/app_router.dart';
+import 'core/theme/app_theme.dart';
 
 /// Ponto de entrada. Duas coisas acontecem ANTES de `runApp`, propositalmente
 /// nesta ordem, porque o app precisa restaurar estado persistido antes do
@@ -53,10 +54,8 @@ class CertificadosLattesApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Certificados Lattes',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: const Color(0xFF0B5FFF),
-      ),
+      theme: AppTheme.claro(),
+      darkTheme: AppTheme.escuro(),
       routerConfig: ref.watch(appRouterProvider),
     );
   }

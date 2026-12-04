@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/routing/app_router.dart';
-import '../../../../core/routing/voltar_app_bar_button.dart';
 import '../providers/dossie_builder_providers.dart';
 
 /// Primeira tela do módulo 4: seleciona o PDF do edital, extrai os
@@ -20,25 +18,54 @@ class DossieNewPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        leading: const VoltarAppBarButton(rotaPai: AppRoutes.comprovantes),
+        // Área principal: a navegação do AppShell substitui o botão de voltar.
+        automaticallyImplyLeading: false,
         title: const Text('Montar dossiê'),
       ),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
+            constraints: const BoxConstraints(maxWidth: 520),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.description_outlined, size: 64, color: Theme.of(context).colorScheme.primary),
-                const SizedBox(height: 16),
+                Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Icon(Icons.description_outlined,
+                      size: 36, color: Theme.of(context).colorScheme.onPrimaryContainer),
+                ),
+                const SizedBox(height: 20),
+                Text('Monte um dossiê para um edital',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.headlineSmall),
+                const SizedBox(height: 8),
                 Text(
                   'Selecione o PDF do edital do concurso. A gente lê o texto e sugere os '
-                  'critérios de pontuação da Prova de Títulos automaticamente — você revisa '
-                  'e ajusta tudo na próxima tela.',
+                  'critérios de pontuação da Prova de Títulos — você revisa e ajusta tudo na '
+                  'próxima tela.',
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                ),
+                const SizedBox(height: 20),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final (i, etapa) in const ['Edital', 'Revisão', 'PDF final'].indexed)
+                      Chip(
+                        avatar: CircleAvatar(child: Text('${i + 1}')),
+                        label: Text(etapa),
+                      ),
+                  ],
                 ),
                 const SizedBox(height: 24),
                 if (estado.erro != null) ...[
