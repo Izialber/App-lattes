@@ -24,6 +24,11 @@ class SecureStorageKeys {
   /// Firestore, ver DECISOES.md), não pela troca de tokens em si. Persistido
   /// porque a renovação via `refresh_token` não devolve um `id_token` novo.
   static const googleEmail = 'google_email';
+  /// Sessão do login ORCID: o ORCID iD confirmado pela assinatura do
+  /// `id_token` e o nome público. Os tokens do ORCID em si não são guardados
+  /// (duram ~10 min e o app não chama a API do ORCID depois do login).
+  static const orcidId = 'orcid_id';
+  static const orcidNome = 'orcid_nome';
   static const microsoftAccessToken = 'microsoft_access_token';
   static const microsoftRefreshToken = 'microsoft_refresh_token';
   static const llmApiKeyGemini = 'llm_api_key_gemini';

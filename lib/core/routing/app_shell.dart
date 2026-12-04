@@ -118,7 +118,8 @@ class AppShell extends ConsumerWidget {
   }
 }
 
-/// Conta do usuário: e-mail, painel de admin (só para o admin) e sair.
+/// Conta do usuário: quem está logado, conexão do Google Drive (para quem
+/// entrou por e-mail ou ORCID), painel de admin (só para o admin) e sair.
 /// Fica no rodapé da navegação lateral e, no celular, na barra da tela do
 /// currículo.
 class MenuDaConta extends ConsumerWidget {
@@ -127,21 +128,54 @@ class MenuDaConta extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authControllerProvider).valueOrNull;
-    final email = auth is AuthAuthenticated ? auth.email : null;
-    final ehAdmin = email?.toLowerCase() == AdminConfig.email;
+    final conta = auth is AuthAuthenticated ? auth : null;
+    final ehAdmin = conta?.email?.toLowerCase() == AdminConfig.email;
+    // No login Google o Drive é a própria conta; nos outros, conexão à parte.
+    final driveAParte = conta != null && conta.metodo != MetodoLogin.google;
+    final emailDrive = conta?.emailDrive;
+
+    Future<void> conectarDrive() async {
+      final local = GoRouterState.of(context).uri.toString();
+      final erro = await ref.read(authControllerProvider.notifier).conectarGoogleDrive(voltarPara: local);
+      if (erro != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(erro)));
+      }
+    }
 
     return PopupMenuButton<String>(
       tooltip: 'Conta',
       icon: const Icon(Icons.account_circle_outlined),
       onSelected: (acao) {
         if (acao == 'admin') context.go(AppRoutes.adminCodigos);
+        if (acao == 'conectar-drive') conectarDrive();
+        if (acao == 'desconectar-drive') ref.read(authControllerProvider.notifier).desconectarGoogleDrive();
         if (acao == 'sair') ref.read(authControllerProvider.notifier).logout();
       },
       itemBuilder: (context) => [
-        if (email != null)
+        if (conta != null)
           PopupMenuItem<String>(
             enabled: false,
-            child: Text(email, style: Theme.of(context).textTheme.bodySmall),
+            child: Text(conta.rotuloConta, style: Theme.of(context).textTheme.bodySmall),
+          ),
+        if (driveAParte && emailDrive == null)
+          const PopupMenuItem(
+            value: 'conectar-drive',
+            child: ListTile(
+              leading: Icon(Icons.add_to_drive_outlined),
+              title: Text('Conectar Google Drive'),
+              subtitle: Text('Para salvar os comprovantes'),
+              contentPadding: EdgeInsets.zero,
+            ),
+          ),
+        if (driveAParte && emailDrive != null)
+          PopupMenuItem(
+            value: 'desconectar-drive',
+            child: ListTile(
+              leading: const Icon(Icons.cloud_done_outlined),
+              title: const Text('Desconectar Google Drive'),
+              subtitle: Text(emailDrive),
+              contentPadding: EdgeInsets.zero,
+            ),
           ),
         if (ehAdmin)
           const PopupMenuItem(

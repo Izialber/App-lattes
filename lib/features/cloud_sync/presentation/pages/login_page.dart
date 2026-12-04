@@ -9,6 +9,8 @@ import '../providers/auth_providers.dart';
 /// Primeira tela do app. Duas famílias de login, independentes entre si
 /// (ver DECISOES.md):
 /// - Google/Microsoft: OAuth PKCE, sem backend, dobra como conexão de nuvem.
+/// - ORCID: OIDC implícito, sem backend. Só identifica a pessoa; o Google
+///   Drive é conectado depois, pelo menu da conta.
 /// - Email/senha: Firebase Authentication, opção permanente para quem não
 ///   quer usar conta de terceiros. Não dá acesso a nenhuma nuvem por si só.
 class LoginPage extends ConsumerStatefulWidget {
@@ -96,6 +98,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         : null;
 
     final googleConfigurado = OAuthConfig.forProvider(CloudProvider.googleDrive).isConfigured;
+    final orcidConfigurado = OAuthConfig.orcidConfigurado;
     final emailSenhaConfigurado = FirebaseConfig.isConfigured;
 
     return Scaffold(
@@ -141,6 +144,24 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       label: Text(googleConfigurado ? 'Continuar com Google' : 'Continuar com Google (em breve)'),
                       style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
                     ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: (!orcidConfigurado || carregandoOAuth)
+                          ? null
+                          : () => ref.read(authControllerProvider.notifier).loginComOrcid(),
+                      icon: _IconeOrcid(ativo: orcidConfigurado && !carregandoOAuth),
+                      label: Text(orcidConfigurado ? 'Entrar com ORCID' : 'Entrar com ORCID (em breve)'),
+                      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                    ),
+                    if (orcidConfigurado) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        'Com ORCID, você conecta o Google Drive depois, pelo menu da conta, '
+                        'para salvar os comprovantes.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     OutlinedButton.icon(
                       onPressed: null,
@@ -296,6 +317,29 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         texto,
         style: TextStyle(color: erro ? scheme.onErrorContainer : scheme.onSecondaryContainer),
         textAlign: TextAlign.center,
+      ),
+    );
+  }
+}
+
+/// Selo "iD" do ORCID (círculo verde da marca), desenhado sem imagem.
+class _IconeOrcid extends StatelessWidget {
+  final bool ativo;
+  const _IconeOrcid({required this.ativo});
+
+  static const _verdeOrcid = Color(0xFFA6CE39);
+
+  @override
+  Widget build(BuildContext context) {
+    final cor = ativo ? _verdeOrcid : Theme.of(context).disabledColor;
+    return Container(
+      width: 20,
+      height: 20,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: cor, shape: BoxShape.circle),
+      child: const Text(
+        'iD',
+        style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700, height: 1),
       ),
     );
   }

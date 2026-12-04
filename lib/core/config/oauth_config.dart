@@ -39,6 +39,22 @@ class OAuthConfig {
       String.fromEnvironment('GOOGLE_OAUTH_CLIENT_SECRET');
   static const String microsoftClientId = '';
 
+  /// Client ID das credenciais da API pública do ORCID (orcid.org →
+  /// Developer Tools). Público como o do Google: o fluxo implícito OIDC do
+  /// ORCID não usa client secret (ver DECISOES.md, "Login com ORCID").
+  /// Registrado em 2026-12-03 com o redirect [redirectUri]. Um
+  /// `--dart-define=ORCID_CLIENT_ID=APP-...` substitui o padrão (ex.: para
+  /// o sandbox do ORCID). O client secret gerado junto NÃO é usado pelo app.
+  static const String orcidClientId =
+      String.fromEnvironment('ORCID_CLIENT_ID', defaultValue: 'APP-3AAVB26RR8F32KXB');
+  static const String orcidAuthorizationEndpoint = 'https://orcid.org/oauth/authorize';
+
+  /// Chaves públicas que assinam o `id_token` do ORCID. O ORCID responde
+  /// com CORS liberado para o domínio do app (conferido em 2026-12-03).
+  static const String orcidJwksEndpoint = 'https://orcid.org/oauth/jwks';
+
+  static bool get orcidConfigurado => orcidClientId.isNotEmpty;
+
   /// Precisa bater exatamente com uma "Authorized redirect URI" cadastrada
   /// no provedor — inclui o path completo da subpasta de deploy.
   static const String redirectUri = 'https://izialber.com.br/app-lattes/oauth/callback';

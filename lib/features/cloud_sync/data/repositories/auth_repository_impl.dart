@@ -124,7 +124,7 @@ class AuthRepositoryImpl implements AuthRepository {
     final expiraEmStr = await _secureStorage.read(key: '${keys.access}_expira_em');
 
     if (accessToken == null || refreshToken == null || expiraEmStr == null) {
-      return const Left(AuthFailure('Nenhuma sessão ativa — faça login novamente.', requiresReauth: true));
+      return const Left(AuthFailure('Google Drive não conectado — conecte pelo menu da conta ou entre de novo com o Google.', requiresReauth: true));
     }
 
     final tokenAtual = OAuthToken(

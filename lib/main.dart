@@ -7,6 +7,7 @@ import 'core/config/firebase_config.dart';
 import 'core/di/bootstrap.dart';
 import 'core/routing/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/cloud_sync/data/datasources/orcid_oidc_datasource.dart';
 
 /// Ponto de entrada. Duas coisas acontecem ANTES de `runApp`, propositalmente
 /// nesta ordem, porque o app precisa restaurar estado persistido antes do
@@ -30,6 +31,11 @@ Future<void> main() async {
   // routing). Necessário para o app funcionar corretamente publicado em uma
   // subpasta (ex.: /app-lattes/) em vez da raiz do domínio.
   usePathUrlStrategy();
+
+  // A volta do login ORCID traz o id_token no fragmento da URL, que o
+  // roteador apagaria no primeiro frame — guarda antes (ver
+  // OrcidOidcDatasource).
+  OrcidOidcDatasource.capturarRetornoDaUrl();
 
   // Login por email/senha (Firebase Auth) fica indisponível até o projeto
   // Firebase ser criado e configurado — ver core/config/firebase_config.dart.

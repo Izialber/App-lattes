@@ -5,8 +5,8 @@ import '../../../cloud_sync/presentation/providers/auth_providers.dart';
 
 /// Única tela alcançável enquanto o estado de auth for [AuthPendenteCodigo]
 /// (ver `app_router.dart`, DECISOES.md "Códigos de convite") — o login
-/// Google já terminou (tokens de Drive válidos), só falta um código de
-/// convite pra este e-mail específico.
+/// Google ou ORCID já terminou, só falta um código de convite pra esta
+/// conta específica (e-mail do Google ou ORCID iD).
 class CodigoPendentePage extends ConsumerStatefulWidget {
   const CodigoPendentePage({super.key});
 
@@ -37,7 +37,7 @@ class _CodigoPendentePageState extends ConsumerState<CodigoPendentePage> {
       _erro = null;
     });
 
-    final erro = await ref.read(authControllerProvider.notifier).resgatarCodigoGoogle(codigo);
+    final erro = await ref.read(authControllerProvider.notifier).resgatarCodigoPendente(codigo);
     if (!mounted) return;
     setState(() {
       _enviando = false;
@@ -48,7 +48,7 @@ class _CodigoPendentePageState extends ConsumerState<CodigoPendentePage> {
   @override
   Widget build(BuildContext context) {
     final estado = ref.watch(authControllerProvider).valueOrNull;
-    final email = estado is AuthPendenteCodigo ? estado.email : null;
+    final conta = estado is AuthPendenteCodigo ? estado.rotulo : null;
 
     return Scaffold(
       body: SafeArea(
@@ -70,9 +70,9 @@ class _CodigoPendentePageState extends ConsumerState<CodigoPendentePage> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      email == null
+                      conta == null
                           ? 'Digite o código de convite que você recebeu para continuar.'
-                          : 'Conectado como $email. Digite o código de convite que você recebeu para continuar.',
+                          : 'Conectado como $conta. Digite o código de convite que você recebeu para continuar.',
                       style: Theme.of(context).textTheme.bodyMedium,
                       textAlign: TextAlign.center,
                     ),

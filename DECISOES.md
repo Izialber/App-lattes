@@ -1692,3 +1692,87 @@ Limites conhecidos:
   comparado com PDFs reais (5 certificados + o edital, 46 páginas, 2 lotes): mesmo número de
   páginas, mesmo texto e mesmo tamanho de página que a mesclagem direta. O arquivo em partes
   sai ~43% maior (2,25 MB contra 1,57 MB), porque fontes e recursos passam por duas cópias.
+
+## Login com ORCID (2026-12-03)
+
+Pedido do usuário: login SSO com ORCID, e avaliar outros provedores. Plano apresentado e aprovado
+antes de codar ("caminho A").
+
+### Como o ORCID entra: OIDC implícito direto no navegador
+
+- O ORCID só troca `code` por token com client secret (`token_endpoint_auth_methods_supported` =
+  `client_secret_post`). Sem servidor, isso não serve. O ORCID aceita o **fluxo implícito** com
+  `scope=openid` e `response_type=id_token token`, sem secret. Usado esse.
+- Redirect de página inteira (nunca popup, por causa do Safari iOS), para a mesma
+  `/oauth/callback` do Google. O ORCID devolve `id_token`/`state` no **fragmento** da URL.
+  `OrcidOidcDatasource.capturarRetornoDaUrl()` roda em `main()` antes de `runApp`, porque o
+  roteador reescreve a URL no primeiro frame e o fragmento se perderia. A mesma função apaga o
+  token da barra de endereço e do histórico.
+- `OrcidIdTokenValidator` (Dart puro, testado na VM) confere a assinatura RS256 contra
+  `https://orcid.org/oauth/jwks`, mais `iss`, `aud`, `exp`/`iat` (folga de 5 min), `nonce` (gerado
+  e guardado no `sessionStorage` antes do redirect) e o formato do ORCID iD em `sub`. A
+  verificação RSA usa `BigInt.modPow` + `package:crypto`, sem dependência nova. O JWKS e o
+  userinfo do ORCID respondem com CORS para o domínio do app (conferido com `curl`).
+- CSP: `https://orcid.org` entrou em `connect-src` (para o JWKS).
+- A sessão ORCID guardada é só o ORCID iD + nome (`SecureStorageKeys.orcidId`/`orcidNome`). Os
+  tokens do ORCID duram ~10 min e o app não chama a API do ORCID depois do login.
+- **Descartado: ORCID como provedor OIDC do Firebase/Identity Platform.** Seria mais forte (o
+  Firestore passaria a ver `request.auth`), mas exige o plano Blaze, e o `signInWithRedirect` do
+  Firebase quebra no Safari e no Chrome atuais com o app fora de `firebaseapp.com`. Isso pediria
+  um proxy de `/__/auth/*` em izialber.com.br.
+
+### Trava de convite sem e-mail: chave `orcid:<iD>`
+
+O ORCID não devolve e-mail (nem no `id_token`, nem no userinfo da API pública). A trava passa a
+aceitar um identificador genérico: o e-mail no Google e `orcid:0000-0002-1825-0097` no ORCID. O
+prefixo não colide com e-mail, porque não tem `@`. **`firestore.rules` não mudou**: as regras
+comparam o texto de `usadoPara` com o id do documento em `acessos_autorizados` e não exigem
+formato de e-mail. O repositório normaliza para minúsculas, então o dígito `X` do ORCID vira `x`
+dos dois lados. Segurança igual à do login Google: sem sessão Firebase, o Firestore não prova
+quem resgata. O código de convite continua sendo a trava real. ORCID nunca vira admin.
+
+`AuthPendenteCodigo` passou de `email` para `metodo` + `identificador` + `rotulo` (+ `orcid`).
+`resgatarCodigoGoogle` virou `resgatarCodigoPendente`.
+
+### Google Drive continua exigindo o Google
+
+O ORCID não dá acesso a nuvem nenhuma. Antes desta mudança, quem entrava por e-mail/senha também
+não tinha como conectar o Drive (nenhuma tela chamava o login Google fora do login). Agora o menu
+da conta (`MenuDaConta`) tem **"Conectar Google Drive"** / "Desconectar Google Drive" para quem
+entrou por e-mail ou ORCID:
+
+- `AuthController.conectarGoogleDrive` reaproveita o PKCE do Google. Na volta, a precedência de
+  `_resolverEstado` (Firebase → ORCID → Google) mantém o login original. Tokens do Google ao lado
+  de uma sessão e-mail/ORCID são só a conexão do Drive. Essa conexão não passa pela trava de
+  convite (a pessoa já passou por ela ao entrar).
+- A rota onde a pessoa estava fica no `sessionStorage` (`retorno_pos_login.dart`), e o callback
+  volta para lá.
+- Se a conexão do Drive falhar, o login e-mail/ORCID continua, com um aviso (SnackBar).
+- `AuthAuthenticated.emailDrive` mostra a conta conectada.
+- `logout()` agora apaga tudo (Firebase, ORCID e tokens do Drive). Login por e-mail ou ORCID
+  apaga tokens do Drive que tenham sobrado de outra sessão neste navegador. Sem isso, a próxima
+  carga acharia um token Google e entraria como login Google.
+- Mensagem de "sem token" do Drive trocada para "Google Drive não conectado — conecte pelo menu
+  da conta…".
+
+### Outros provedores (avaliação, nada implementado)
+
+- **Microsoft**: quase grátis. PKCE próprio como o Google; a Microsoft aceita app tipo "SPA" sem
+  secret e com CORS no token endpoint. Precisa de app no Azure (plataforma SPA, redirect
+  `https://izialber.com.br/app-lattes/oauth/callback`) e do Client ID em `microsoftClientId`.
+- **GitHub**: o token endpoint não tem CORS e exige secret. Só via Firebase Auth, com o proxy
+  `/__/auth` citado acima.
+- **Apple**: só via Firebase, com o mesmo proxy, e exige conta Apple Developer (US$ 99/ano).
+
+### Passos manuais pendentes (do usuário)
+
+1. Em orcid.org → Developer Tools, registrar as credenciais da **API pública** com o redirect
+   exato `https://izialber.com.br/app-lattes/oauth/callback`.
+2. ~~Passar o Client ID~~ — feito em 2026-12-03: `APP-3AAVB26RR8F32KXB`, registrado com o
+   redirect acima, entrou como `defaultValue` de `OAuthConfig.orcidClientId` (público, como o do
+   Google). O client secret gerado junto não é usado e não entra no código.
+3. Gerar um código de convite no admin para o primeiro login ORCID.
+
+Testes: `orcid_id_token_validator_test.dart` (14 casos, VM), com um par de chaves RSA gerado só
+para o teste. O controller e a página não têm teste automatizado (mesma limitação de sempre do
+`FirebaseAuth.instance` direto). Ainda não testado ao vivo: depende do deploy.
